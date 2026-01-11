@@ -11,6 +11,9 @@
 *.sln.docstates
 *.env
 
+obj
+bin
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
