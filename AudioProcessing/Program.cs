@@ -7,7 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.ConfigSwagger();
 
+builder.ConfigCloudnary();
+
 builder.Services.AddScoped<IAudioFileService, AudioFileService>();
+
 
 var app = builder.Build();
 
