@@ -14,8 +14,8 @@ public static class AudioBuilder
             
             builder.Property(e => e.Title).IsRequired().HasMaxLength(500);
             builder.Property(e => e.DurationSeconds).IsRequired();
-            builder.Property(e => e.Type).IsRequired().HasMaxLength(4);
-            
+            builder.Property(e => e.Type).IsRequired().HasMaxLength(20);
+            builder.Property(e => e.SizeMb).IsRequired();
             builder.Property(e => e.CreateAt).ValueGeneratedOnAdd();
         });
     }

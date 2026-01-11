@@ -4,6 +4,6 @@ using Models;
 
 public interface IAudioFileService
 {
-    Task<AudioFileDto> SaveAudioAsync(IFormFile file, string baseUrl);
+    Task<AudioMetadataModel> SaveAudioAsync(IFormFile file, string baseUrl);
     Task<IEnumerable<AudioFileDto>> GetAllAudioFilesAsync();
 }

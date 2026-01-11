@@ -1,8 +1,11 @@
 using AudioProcessing.API.Config;
 using AudioProcessing.API.Routes;
 using AudioProcessing.API.Services;
+using AudioProcessing.Infrastructure.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
 
 // Swagger config
 builder.Services.AddOpenApi();
@@ -14,6 +17,7 @@ builder.ConfigCloudinary();
 // Postgres Config
 builder.ConfigPg();
 
+builder.Services.AddScoped<AudioMetadataRepository>();
 builder.Services.AddScoped<IAudioFileService, AudioFileService>();
 
 var app = builder.Build();

@@ -11,8 +11,11 @@ public class AudioMetadataModel
     
     public int? DurationSeconds { get; set; }
     
-    [MaxLength(4)]
+    public double? SizeMb { get; set; }
+    
+    [MaxLength(20)]
     public string? Type { get; set; }
     
-    public DateTime? CreateAt { get; set; } = new DateTime();
+    
+    public DateTime? CreateAt { get; set; }
 }
