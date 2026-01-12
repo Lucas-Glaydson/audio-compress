@@ -57,8 +57,13 @@ public class AudioFileService : IAudioFileService
     }
 
 
-    public Task<IEnumerable<AudioFileDto>> GetAllAudioFilesAsync()
+    public Task<IEnumerable<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
     {
-        throw new NotImplementedException();
+        return _audioMetadataRepository.GetAllAsyncAudioMetadata(pageNumber, pageSize);
+    }
+    
+    public Task<AudioMetadataModel> GetAudioMetadataAsyncById(Guid id)
+    {
+        return _audioMetadataRepository.GetAudioMetadataAsyncById(id);
     }
 }
