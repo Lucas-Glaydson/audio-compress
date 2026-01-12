@@ -306,9 +306,7 @@ dotnet ef database update
 - Program.cs configura Swagger, Cloudinary e PostgreSQL
 - A aplicação roda na porta 8080 dentro do container
 
-## 📄 Licença
 
-[Adicione informações de licença conforme necessário]
 
 ## 👤 Autor
 
