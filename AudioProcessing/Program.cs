@@ -19,6 +19,9 @@ builder.ConfigPg();
 
 builder.Services.AddScoped<AudioMetadataRepository>();
 builder.Services.AddScoped<IAudioFileService, AudioFileService>();
+builder.Services.AddScoped<IAudioValidationService, AudioValidationService>();
+builder.Services.AddScoped<IAudioDurationService, AudioDurationService>();
+builder.Services.AddScoped<ICloudStorageService, CloudinaryAudioStorageService>();
 
 var app = builder.Build();
 
