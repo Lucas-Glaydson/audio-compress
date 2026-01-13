@@ -14,9 +14,42 @@ public class AudioFileService : IAudioFileService
 
     public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file, string baseUrl)
     {
-        var sizeInBytes = file.Length;
-        var sizeInMb = sizeInBytes / (1024.0 * 1024.0);
+        VerifyFile(file);
+        
+        var durationInSeconds = await GetAudioDurationInSeconds(file);
+        
+        var audioMetadata = new AudioMetadataModel
+        {
+            Title = file.FileName,
+            Type = file.ContentType,
+            SizeMb = file.Length / (1024.0 * 1024.0),
+            DurationSeconds = durationInSeconds,
+            CreateAt = DateTime.UtcNow
+        };
+
+        await _audioMetadataRepository.AddAsyncAudioMetadata(audioMetadata);
+
+        return audioMetadata;
+    }
     
+    private static void VerifyFile(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            throw new Exception("File is empty");
+
+        if (!file.ContentType.StartsWith("audio"))
+            throw new Exception("File type is not audio");
+
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+        var allowedExtensions = new[] { ".mp3", ".wav" };
+
+        if (!allowedExtensions.Contains(extension))
+            throw new Exception("File type is not mp3 or wav");
+    }
+
+    private static async Task<int> GetAudioDurationInSeconds(IFormFile file)
+    {
         int durationInSeconds;
         var tempFilePath = Path.GetTempFileName();
     
@@ -41,21 +74,9 @@ public class AudioFileService : IAudioFileService
                 File.Delete(tempFilePath);
             }
         }
-    
-        var audioMetadata = new AudioMetadataModel
-        {
-            Title = file.FileName,
-            Type = file.ContentType,
-            SizeMb = sizeInMb,
-            DurationSeconds = durationInSeconds,
-            CreateAt = DateTime.UtcNow
-        };
-
-        await _audioMetadataRepository.AddAsyncAudioMetadata(audioMetadata);
-
-        return audioMetadata;
+        
+        return durationInSeconds;
     }
-
 
     public Task<IEnumerable<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
     {
