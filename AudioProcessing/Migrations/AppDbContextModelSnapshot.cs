@@ -35,6 +35,11 @@ namespace AudioProcessing.Migrations
                     b.Property<int>("DurationSeconds")
                         .HasColumnType("integer");
 
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<double>("SizeMb")
                         .HasColumnType("double precision");
 

@@ -8,8 +8,8 @@ public static class AudioRoute
     {
         var route = app.MapGroup("audio").WithTags("audio");
     
-        route.MapPost("/", async (IAudioFileService audioFileService, IFormFile audioFile, string audioUrl) => 
-            await audioFileService.SaveAudioAsync(audioFile, audioUrl))
+        route.MapPost("/", async (IAudioFileService audioFileService, IFormFile audioFile, CloudinaryDotNet.Cloudinary cloudinary) => 
+                await audioFileService.SaveAudioAsync(audioFile, cloudinary))
             .DisableAntiforgery();
 
         route.MapGet("/",
@@ -23,8 +23,10 @@ public static class AudioRoute
 
         route.MapGet("/{id:guid}",
             async (Guid id, IAudioFileService audioFileService) =>
-                await audioFileService.GetAudioMetadataAsyncById(id));
-
+            {
+                if(id == Guid.Empty) return Results.BadRequest();
+                
+                return Results.Ok(await audioFileService.GetAudioMetadataAsyncById(id));
+            });
     }
-
 }

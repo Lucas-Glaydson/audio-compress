@@ -6,6 +6,9 @@ public class AudioMetadataModel
 {
     public Guid Id { get; set; } =  Guid.NewGuid();
     
+    [MaxLength(1000)]
+    public string? FileUrl { get; set; }
+    
     [MaxLength(500)]
     public string? Title { get; set; }
     

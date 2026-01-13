@@ -1,5 +1,7 @@
 ﻿using AudioProcessing.API.Models;
 using AudioProcessing.Infrastructure.Repository;
+using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
 
 namespace AudioProcessing.API.Services;
 
@@ -12,14 +14,27 @@ public class AudioFileService : IAudioFileService
         _audioMetadataRepository = audioMetadataRepository;
     }
 
-    public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file, string baseUrl)
+    public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file, Cloudinary cloudinary)
     {
         VerifyFile(file);
+
+        var stream = file.OpenReadStream();
+        
+        var uploadParams = new VideoUploadParams()
+        {
+            File = new FileDescription(file.FileName, stream),
+        };
+        
+        var audioUploaded = await cloudinary.UploadAsync(uploadParams);
+        
+        if (audioUploaded.StatusCode != System.Net.HttpStatusCode.OK)
+            throw new InvalidOperationException($"Upload failed: {audioUploaded.Error?.Message}");
         
         var durationInSeconds = await GetAudioDurationInSeconds(file);
         
         var audioMetadata = new AudioMetadataModel
         {
+            FileUrl = audioUploaded.SecureUrl.AbsoluteUri,
             Title = file.FileName,
             Type = file.ContentType,
             SizeMb = file.Length / (1024.0 * 1024.0),
@@ -55,20 +70,17 @@ public class AudioFileService : IAudioFileService
     
         try
         {
-            // Salva o arquivo temporariamente
             await using (var stream = new FileStream(tempFilePath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
         
-            // Lê duração com NAudio
             await using var reader = new NAudio.Wave.AudioFileReader(tempFilePath);
             var seconds = reader.TotalTime.TotalSeconds;
             durationInSeconds = (int)seconds;
         }
         finally
         {
-            // Deleta o arquivo temporário
             if (File.Exists(tempFilePath))
             {
                 File.Delete(tempFilePath);
@@ -85,6 +97,8 @@ public class AudioFileService : IAudioFileService
     
     public Task<AudioMetadataModel> GetAudioMetadataAsyncById(Guid id)
     {
+        if(id == Guid.Empty) throw new ArgumentNullException(nameof(id));
+        
         return _audioMetadataRepository.GetAudioMetadataAsyncById(id);
     }
 }
