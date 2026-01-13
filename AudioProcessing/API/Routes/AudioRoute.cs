@@ -1,4 +1,5 @@
-﻿using AudioProcessing.API.Services;
+﻿using AudioProcessing.API.Services.Audio.Interfaces;
+using CloudinaryDotNet;
 
 namespace AudioProcessing.API.Routes;
 
@@ -8,8 +9,8 @@ public static class AudioRoute
     {
         var route = app.MapGroup("audio").WithTags("audio");
     
-        route.MapPost("/", async (IAudioFileService audioFileService, IFormFile audioFile, CloudinaryDotNet.Cloudinary cloudinary) => 
-                await audioFileService.SaveAudioAsync(audioFile, cloudinary))
+        route.MapPost("/", async (IAudioFileService audioFileService, IFormFile audioFile) => 
+                await audioFileService.SaveAudioAsync(audioFile))
             .DisableAntiforgery();
 
         route.MapGet("/",

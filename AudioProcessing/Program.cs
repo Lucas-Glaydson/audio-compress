@@ -1,6 +1,7 @@
 using AudioProcessing.API.Config;
 using AudioProcessing.API.Routes;
-using AudioProcessing.API.Services;
+using AudioProcessing.API.Services.Audio;
+using AudioProcessing.API.Services.Audio.Interfaces;
 using AudioProcessing.Infrastructure.Repository;
 
 var builder = WebApplication.CreateBuilder(args);

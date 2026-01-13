@@ -1,8 +1,8 @@
 using AudioProcessing.API.Models;
-using AudioProcessing.API.Services.Interfaces;
+using AudioProcessing.API.Services.Audio.Interfaces;
 using AudioProcessing.Infrastructure.Repository;
 
-namespace AudioProcessing.API.Services;
+namespace AudioProcessing.API.Services.Audio;
 
 public class AudioFileService : IAudioFileService
 {
@@ -23,7 +23,7 @@ public class AudioFileService : IAudioFileService
         _storageService = storageService;
     }
 
-    public async Task SaveAudioAsync(IFormFile file, object cloudinary)
+    public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file)
     {
         _validationService.Validate(file);
 
@@ -41,9 +41,11 @@ public class AudioFileService : IAudioFileService
         };
 
         await _audioMetadataRepository.AddAsyncAudioMetadata(audioMetadata);
+        
+        return  audioMetadata;
     }
 
-    public Task<List<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
+    public Task<IEnumerable<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
     {
         return _audioMetadataRepository.GetAllAsyncAudioMetadata(pageNumber, pageSize);
     }
