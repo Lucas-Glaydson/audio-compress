@@ -1,40 +1,38 @@
-﻿using AudioProcessing.API.Models;
+using AudioProcessing.API.Models;
+using AudioProcessing.API.Services.Interfaces;
 using AudioProcessing.Infrastructure.Repository;
-using CloudinaryDotNet;
-using CloudinaryDotNet.Actions;
 
 namespace AudioProcessing.API.Services;
 
 public class AudioFileService : IAudioFileService
 {
     private readonly AudioMetadataRepository _audioMetadataRepository;
+    private readonly IAudioValidationService _validationService;
+    private readonly IAudioDurationService _durationService;
+    private readonly ICloudStorageService _storageService;
 
-    public AudioFileService(AudioMetadataRepository audioMetadataRepository)
+    public AudioFileService(
+        AudioMetadataRepository audioMetadataRepository,
+        IAudioValidationService validationService,
+        IAudioDurationService durationService,
+        ICloudStorageService storageService)
     {
         _audioMetadataRepository = audioMetadataRepository;
+        _validationService = validationService;
+        _durationService = durationService;
+        _storageService = storageService;
     }
 
-    public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file, Cloudinary cloudinary)
+    public async Task SaveAudioAsync(IFormFile file, object cloudinary)
     {
-        VerifyFile(file);
+        _validationService.Validate(file);
 
-        var stream = file.OpenReadStream();
-        
-        var uploadParams = new VideoUploadParams()
-        {
-            File = new FileDescription(file.FileName, stream),
-        };
-        
-        var audioUploaded = await cloudinary.UploadAsync(uploadParams);
-        
-        if (audioUploaded.StatusCode != System.Net.HttpStatusCode.OK)
-            throw new InvalidOperationException($"Upload failed: {audioUploaded.Error?.Message}");
-        
-        var durationInSeconds = await GetAudioDurationInSeconds(file);
-        
+        var fileUrl = await _storageService.UploadAudioAsync(file);
+        var durationInSeconds = await _durationService.GetDurationInSecondsAsync(file);
+
         var audioMetadata = new AudioMetadataModel
         {
-            FileUrl = audioUploaded.SecureUrl.AbsoluteUri,
+            FileUrl = fileUrl,
             Title = file.FileName,
             Type = file.ContentType,
             SizeMb = file.Length / (1024.0 * 1024.0),
@@ -43,62 +41,18 @@ public class AudioFileService : IAudioFileService
         };
 
         await _audioMetadataRepository.AddAsyncAudioMetadata(audioMetadata);
-
-        return audioMetadata;
-    }
-    
-    private static void VerifyFile(IFormFile file)
-    {
-        if (file == null || file.Length == 0)
-            throw new Exception("File is empty");
-
-        if (!file.ContentType.StartsWith("audio"))
-            throw new Exception("File type is not audio");
-
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
-        var allowedExtensions = new[] { ".mp3", ".wav" };
-
-        if (!allowedExtensions.Contains(extension))
-            throw new Exception("File type is not mp3 or wav");
     }
 
-    private static async Task<int> GetAudioDurationInSeconds(IFormFile file)
-    {
-        int durationInSeconds;
-        var tempFilePath = Path.GetTempFileName();
-    
-        try
-        {
-            await using (var stream = new FileStream(tempFilePath, FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-        
-            await using var reader = new NAudio.Wave.AudioFileReader(tempFilePath);
-            var seconds = reader.TotalTime.TotalSeconds;
-            durationInSeconds = (int)seconds;
-        }
-        finally
-        {
-            if (File.Exists(tempFilePath))
-            {
-                File.Delete(tempFilePath);
-            }
-        }
-        
-        return durationInSeconds;
-    }
-
-    public Task<IEnumerable<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
+    public Task<List<AudioMetadataModel>> GetAllAudioMetadataAsync(int pageNumber, int pageSize)
     {
         return _audioMetadataRepository.GetAllAsyncAudioMetadata(pageNumber, pageSize);
     }
-    
+
     public Task<AudioMetadataModel> GetAudioMetadataAsyncById(Guid id)
     {
-        if(id == Guid.Empty) throw new ArgumentNullException(nameof(id));
-        
+        if (id == Guid.Empty)
+            throw new ArgumentNullException(nameof(id));
+
         return _audioMetadataRepository.GetAudioMetadataAsyncById(id);
     }
 }
