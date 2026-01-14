@@ -13,12 +13,10 @@ public class AudioMetadataRepository
         _dbContext = dbContext;
     }
     
-    public async Task<AudioMetadataModel> AddAsyncAudioMetadata(AudioMetadataModel audioMetadataModel)
+    public async Task AddAsyncAudioMetadata(AudioMetadataModel audioMetadataModel)
     {
         _dbContext.AudioMetadatasModel.Add(audioMetadataModel);
         await _dbContext.SaveChangesAsync();
-
-        return audioMetadataModel;
     }
 
     public async Task<IEnumerable<AudioMetadataModel>> GetAllAsyncAudioMetadata(int pageNumber, int pageSize)

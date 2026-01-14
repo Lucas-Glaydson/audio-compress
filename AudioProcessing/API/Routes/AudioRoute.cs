@@ -1,5 +1,4 @@
 ﻿using AudioProcessing.API.Services.Audio.Interfaces;
-using CloudinaryDotNet;
 
 namespace AudioProcessing.API.Routes;
 

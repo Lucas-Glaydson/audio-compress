@@ -9,6 +9,7 @@
     <ItemGroup>
         <PackageReference Include="CloudinaryDotNet" Version="1.27.9" />
         <PackageReference Include="DotNetEnv" Version="3.1.1" />
+        <PackageReference Include="FFMpegCore" Version="5.4.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.1"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
@@ -18,8 +19,13 @@
         <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.1" />
         <PackageReference Include="NAudio" Version="2.2.1" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+        <PackageReference Include="Scalar.AspNetCore" Version="2.12.6" />
         <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.1.0" />
         <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="API\Dtos\Audio\" />
     </ItemGroup>
 
 </Project>

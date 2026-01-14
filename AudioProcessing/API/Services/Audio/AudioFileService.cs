@@ -10,32 +10,36 @@ public class AudioFileService : IAudioFileService
     private readonly IAudioValidationService _validationService;
     private readonly IAudioDurationService _durationService;
     private readonly ICloudStorageService _storageService;
+    private readonly AudioCompressService _compressService;
 
     public AudioFileService(
         AudioMetadataRepository audioMetadataRepository,
         IAudioValidationService validationService,
         IAudioDurationService durationService,
-        ICloudStorageService storageService)
+        ICloudStorageService storageService, AudioCompressService compressService)
     {
         _audioMetadataRepository = audioMetadataRepository;
         _validationService = validationService;
         _durationService = durationService;
         _storageService = storageService;
+        _compressService = compressService;
     }
 
     public async Task<AudioMetadataModel> SaveAudioAsync(IFormFile file)
     {
         _validationService.Validate(file);
-
-        var fileUrl = await _storageService.UploadAudioAsync(file);
-        var durationInSeconds = await _durationService.GetDurationInSecondsAsync(file);
+        
+        var compressedFile = await _compressService.CompressToAac(file);
+        
+        var fileUrl = await _storageService.UploadAudioAsync(compressedFile);
+        var durationInSeconds = await _durationService.GetDurationInSecondsAsync(compressedFile);
 
         var audioMetadata = new AudioMetadataModel
         {
             FileUrl = fileUrl,
-            Title = file.FileName,
-            Type = file.ContentType,
-            SizeMb = file.Length / (1024.0 * 1024.0),
+            Title = compressedFile.FileName,
+            Type = compressedFile.ContentType,
+            SizeMb = compressedFile.Length / (1024.0 * 1024.0),
             DurationSeconds = durationInSeconds,
             CreateAt = DateTime.UtcNow
         };
